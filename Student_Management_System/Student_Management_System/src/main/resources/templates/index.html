@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -60%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="mb-8 p-6 bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">🛡️ Insurance Management System</h1>
+                    <p class="text-gray-500 mt-1">A modern web application for policy management.</p>
+                </div>
+                 <img src="https://placehold.co/100x100/10b981/FFFFFF?text=IMS" alt="Logo" class="rounded-full w-16 h-16 border-4 border-white shadow-md">
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h2 class="text-xl font-semibold mb-4 border-b pb-3">➕ Register New Policy</h2>
+                    <form th:action="@{/policies}" th:object="${policy}" method="post" class="space-y-4">
+                        <div>
+                            <label for="policyNumber" class="block text-sm font-medium text-gray-700">Policy Number</label>
+                            <input type="text" th:field="*{policyNumber}" id="policyNumber" placeholder="e.g., P-123456" required
+                                   class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label for="clientName" class="block text-sm font-medium text-gray-700">Client Name</label>
+                            <input type="text" th:field="*{clientName}" id="clientName" placeholder="e.g., Jane Doe" required
+                                   class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label for="coverageType" class="block text-sm font-medium text-gray-700">Coverage Type</label>
+                            <input type="text" th:field="*{coverageType}" id="coverageType" placeholder="e.g., Auto, Home, Life" required
+                                   class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label for="premiumAmount" class="block text-sm font-medium text-gray-700">Premium Amount ($)</label>
+                            <input type="number" step="0.01" th:field="*{premiumAmount}" id="premiumAmount" placeholder="e.g., 550.00" required
+                                   class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <button type="submit"
+                                class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            📝 Register Policy
+                        </button>
+                    </form>
+                </div>
+                 <div class="bg-white mt-8 p-6 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-semibold mb-3">🔗 REST API Endpoints</h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li><strong>GET All:</strong> <code class="bg-gray-100 p-1 rounded">/api/policies</code></li>
+                        <li><strong>POST:</strong> <code class="bg-gray-100 p-1 rounded">/api/policies</code></li>
+                        <li><strong>GET by ID:</strong> <code class="bg-gray-100 p-1 rounded">/api/policies/{id}</code></li>
+                        <li><strong>DELETE:</strong> <code class="bg-gray-100 p-1 rounded">/api/policies/{id}</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <div class="flex justify-between items-center border-b pb-3 mb-4">
+                         <h2 class="text-xl font-semibold">� Active Policies</h2>
+                         <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search by policy number or coverage..."
+                                class="block w-64 px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                   
+                    <div th:if="${policies.empty}" class="text-center py-8">
+                        <p class="text-gray-500">No policies registered yet. Use the form to add one!</p>
+                    </div>
+
+                    <div th:unless="${policies.empty}" class="overflow-x-auto">
+                        <table id="policyTable" class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Policy Number</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Coverage Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Premium ($)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Start Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr th:each="policy : ${policies}" class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${policy.id}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${policy.policyNumber}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${policy.clientName}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${policy.coverageType}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${#numbers.formatDecimal(policy.premiumAmount, 0, 'COMMA', 2, 'POINT')}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${policy.createdAt != null ? #temporals.format(policy.createdAt, 'dd-MMM-yyyy') : 'N/A'}"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button th:attr="data-id=${policy.id}, data-name=${policy.policyNumber + ' (' + policy.clientName + ')'}"
+                                           onclick="openDeleteModal(this.getAttribute('data-id'), this.getAttribute('data-name'))"
+                                           class="text-red-600 hover:text-red-900 transition-colors">
+                                           🗑️ Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div id="deleteModal" class="modal bg-white rounded-lg shadow-xl p-6 w-full max-w-md fade-in">
+        <h3 class="text-lg font-bold text-gray-900">Confirm Deletion</h3>
+        <p class="mt-2 text-sm text-gray-600">Are you sure you want to remove the record for policy <strong id="itemName"></strong>? This action cannot be undone.</p>
+        <div class="mt-6 flex justify-end space-x-3">
+            <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors">Cancel</button>
+            <a id="confirmDeleteLink" href="#" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors">Confirm Delete</a>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('deleteModal');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const itemNameSpan = document.getElementById('itemName');
+        const confirmDeleteLink = document.getElementById('confirmDeleteLink');
+
+        function openDeleteModal(id, name) {
+            itemNameSpan.textContent = name;
+            confirmDeleteLink.href = `/policies/delete/${id}`;
+            modal.style.display = 'block';
+            modalBackdrop.style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            modal.style.display = 'none';
+            modalBackdrop.style.display = 'none';
+        }
+
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById("policyTable");
+            const tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) { // Start from 1 to skip header row
+                // Columns for Policy Number (1) and Coverage Type (3)
+                const policyNumberTd = tr[i].getElementsByTagName("td")[1];
+                const coverageTypeTd = tr[i].getElementsByTagName("td")[3];
+                if (policyNumberTd || coverageTypeTd) {
+                    const policyNumberText = policyNumberTd.textContent || policyNumberTd.innerText;
+                    const coverageTypeText = coverageTypeTd.textContent || coverageTypeTd.innerText;
+
+                    // Search by Policy Number or Coverage Type
+                    if (policyNumberText.toUpperCase().indexOf(filter) > -1 || coverageTypeText.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
+

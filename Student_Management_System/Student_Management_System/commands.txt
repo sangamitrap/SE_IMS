@@ -1,0 +1,7 @@
+CREATE DATABASE IMS;
+
+mvn spring-boot:run
+
+Web Interface available at: http://localhost:8080/policies
+REST API endpoints available under: http://localhost:8080/api/policies
+
